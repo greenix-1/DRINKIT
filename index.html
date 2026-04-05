@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coffee Shop Design - Updated</title>
+    <style>
+        :root {
+            --primary-bg: #f8f8f8;
+            --card-bg: #ffffff;
+            --accent-purple: #b088f9;
+            --accent-blue: #003366;
+            --text-dark: #333333;
+            --text-light: #888888;
+            --border-radius: 20px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #e0e0e0;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 20px;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .phone-container {
+            width: 375px;
+            height: 812px;
+            background-color: var(--primary-bg);
+            border-radius: 40px;
+            overflow-y: auto;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            position: relative;
+            border: 8px solid #333;
+        }
+
+        /* --- WHALE LOGO STYLE --- */
+        .whale-logo-circle {
+            width: 70px;
+            height: 70px;
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(4px);
+        }
+
+        .whale-icon {
+            font-size: 35px;
+            color: white;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+        }
+
+        /* --- FIRE STREAK STYLE --- */
+        .streak-container {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            text-align: center;
+        }
+
+        .streak-icon {
+            width: 50px;
+            height: 60px;
+            background: #fdf5f8;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .fire-emoji {
+            font-size: 24px;
+            background: linear-gradient(to bottom, #ff9d00, #ff4d00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: grayscale(0.5) opacity(0.7); /* Matching the faded look in screenshot */
+        }
+
+        .streak-number {
+            font-size: 24px;
+            font-weight: 900;
+            color: #d1b3d1;
+            margin-top: -5px;
+        }
+
+        /* --- SCREEN 1: SHOP --- */
+        .screen-1 {
+            background: linear-gradient(to bottom, #7d5a7a, #ffffff);
+            height: 100%;
+        }
+
+        .header-s1 {
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+        }
+
+        .header-s1 .location {
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .header-s1 .time {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .hero-section {
+            text-align: center;
+            padding: 20px;
+            position: relative;
+        }
+
+        .hero-image-placeholder {
+            background: #e9d5e9; 
+            width: 100%; 
+            height: 380px; 
+            border-radius: 0 0 40px 40px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Floating Whale on Screen 1 */
+        .floating-whale-s1 {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .hero-text {
+            position: absolute;
+            bottom: 40px;
+            left: 0;
+            right: 0;
+            color: white;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .hero-text h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .hero-text span {
+            font-size: 12px;
+            text-decoration: underline;
+        }
+
+        .categories {
+            display: flex;
+            justify-content: space-around;
+            padding: 15px;
+            background: rgba(255,255,255,0.8);
+            backdrop-filter: blur(5px);
+            margin: 0 10px;
+            border-radius: 15px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .category-item {
+            font-size: 14px;
+            color: var(--text-dark);
+            cursor: pointer;
+        }
+
+        .category-item.active {
+            color: var(--accent-purple);
+            font-weight: bold;
+        }
+
+        .popular-section {
+            padding: 20px;
+        }
+
+        .popular-section h2 {
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+
+        .product-scroll {
+            display: flex;
+            gap: 15px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+        }
+
+        .product-card {
+            min-width: 140px;
+            background: white;
+            border-radius: 20px;
+            padding: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            text-align: center;
+        }
+
+        .product-card .name {
+            font-size: 12px;
+            font-weight: bold;
+            height: 32px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .product-card .price-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        /* --- SCREEN 2: LOYALTY --- */
+        .screen-2 {
+            background-color: white;
+            padding: 20px;
+            height: 100%;
+            position: relative;
+        }
+
+        .calendar-card {
+            background: #fdf5f8;
+            border-radius: 20px;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+            width: 80%; /* Leave space for fire icon */
+        }
+
+        .calendar-grid {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .day-dot {
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background: #eee;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            color: #888;
+        }
+
+        .day-dot.checked {
+            background: var(--accent-purple);
+            color: white;
+        }
+
+        .promo-card {
+            background: var(--accent-blue);
+            color: white;
+            border-radius: 20px;
+            padding: 40px 25px;
+            margin-bottom: 20px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .promo-card h3 {
+            font-size: 28px;
+            margin-bottom: 15px;
+        }
+
+        .promo-card .user-tag {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        /* Whale Logo on Blue Card */
+        .promo-card .whale-on-card {
+            position: absolute;
+            left: 55%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            opacity: 0.9;
+        }
+
+        .promo-card .percent {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 90px;
+            font-weight: 900;
+            opacity: 1;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .stat-box {
+            border: 2px solid var(--accent-blue);
+            border-radius: 12px;
+            padding: 8px;
+            text-align: center;
+            font-size: 10px;
+            font-weight: bold;
+            color: var(--accent-blue);
+            aspect-ratio: 1/1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .mission-section {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .mission-section h4 {
+            font-size: 22px;
+            color: var(--accent-blue);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+
+        .mission-progress {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .progress-bars {
+            display: flex;
+            gap: 4px;
+            justify-content: center;
+        }
+
+        .bar-segment {
+            width: 25px;
+            height: 12px;
+            background: #eee;
+            border-radius: 4px;
+        }
+
+        .bar-segment.filled {
+            background: var(--accent-blue);
+        }
+
+        .floating-coin {
+            position: absolute;
+            right: 20px;
+            bottom: 120px;
+            width: 55px;
+            height: 55px;
+            background: #ffd700;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            border: 2px solid #e6c200;
+            z-index: 10;
+        }
+
+        .bottom-nav {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            background: var(--accent-blue);
+            height: 65px;
+            border-radius: 35px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 0 10px;
+        }
+
+        .nav-icon {
+            width: 35px;
+            height: 35px;
+            background: white;
+            border-radius: 10px;
+            opacity: 0.8;
+        }
+
+        /* Hide scrollbar */
+        ::-webkit-scrollbar {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SCREEN 1 -->
+    <div class="phone-container">
+        <div class="screen-1">
+            <div class="header-s1">
+                <div>
+                    <div class="location">Дом на Ботаническом</div>
+                    <div class="time">до 23:00</div>
+                </div>
+                <div style="font-size: 24px; position: relative;">
+                    👤
+                    <span style="position: absolute; top: -5px; right: -5px; background: white; color: #333; font-size: 10px; width: 15px; height: 15px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold;">+</span>
+                </div>
+            </div>
+
+            <div class="hero-section">
+                <div class="hero-image-placeholder">
+                    <!-- The White Whale Logo on Screen 1 -->
+                    <div class="floating-whale-s1">
+                        <div class="whale-logo-circle">
+                            <span class="whale-icon">🐋</span>
+                        </div>
+                    </div>
+                    
+                    <div class="hero-text">
+                        <h1>Проснись со мной</h1>
+                        <span>подробнее</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="categories">
+                <div class="category-item">для тебя</div>
+                <div class="category-item active">весна 🌸</div>
+                <div class="category-item">кофе</div>
+                <div class="category-item">не кофе</div>
+            </div>
+
+            <div class="popular-section">
+                <h2>популярные напитки</h2>
+                <div class="product-scroll">
+                    <div class="product-card">
+                        <div style="font-size: 40px; margin-bottom: 10px;">☕</div>
+                        <div class="name">Капучино Ягодное...</div>
+                        <div class="price-row">
+                            <span>1 800 ₸</span>
+                            <span>›</span>
+                        </div>
+                    </div>
+                    <div class="product-card">
+                        <div style="font-size: 40px; margin-bottom: 10px;">🥤</div>
+                        <div class="name">Раф Сливочно...</div>
+                        <div class="price-row">
+                            <span>2 100 ₸</span>
+                            <span>›</span>
+                        </div>
+                    </div>
+                    <div class="product-card">
+                        <div style="font-size: 40px; margin-bottom: 10px;">🧋</div>
+                        <div class="name">Баббл-ти Жасминов...</div>
+                        <div class="price-row">
+                            <span>2 500 ₸</span>
+                            <span>›</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCREEN 2 -->
+    <div class="phone-container">
+        <div class="screen-2">
+            <!-- Fire Streak Icon -->
+            <div class="streak-container">
+                <div class="streak-icon">
+                    <span class="fire-emoji">🔥</span>
+                    <span class="streak-number">1</span>
+                </div>
+            </div>
+
+            <div class="calendar-card">
+                <div class="calendar-grid">
+                    <div class="day-dot checked">✓</div>
+                    <div class="day-dot checked">✓</div>
+                    <div class="day-dot checked">✓</div>
+                    <div class="day-dot"></div>
+                    <div class="day-dot"></div>
+                    <div class="day-dot"></div>
+                    <div class="day-dot"></div>
+                </div>
+                <div style="font-size: 12px; color: #b088f9;">You're making great progress!</div>
+            </div>
+
+            <div class="promo-card">
+                <h3>3 week</h3>
+                <div class="user-tag">USER</div>
+                
+                <div class="percent">3%</div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-box">1 week - 1%<br>2 week - 2%<br>3 week - 3%</div>
+                <div class="stat-box">RESTORE<br>Food +<br>drink</div>
+                <div class="stat-box">NEW</div>
+                <div class="stat-box">OVER<br>1500 TG</div>
+            </div>
+
+            <div class="mission-section">
+                <h4>MiSSiON</h4>
+                <div class="mission-progress">1 / 10</div>
+                <div class="progress-bars">
+                    <div class="bar-segment filled"></div>
+                    <div class="bar-segment"></div>
+                    <div class="bar-segment"></div>
+                    <div class="bar-segment"></div>
+                    <div class="bar-segment"></div>
+                    <div class="bar-segment"></div>
+                    <div class="bar-segment"></div>
+                    <div class="bar-segment"></div>
+                    <div class="bar-segment"></div>
+                    <div class="bar-segment"></div>
+                </div>
+            </div>
+
+            <div class="floating-coin">+1</div>
+
+            <div class="bottom-nav">
+                <div class="nav-icon" style="background: url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22navy%22><path d=%22M12 2L2 12h3v8h6v-6h2v6h6v-8h3L12 2z%22/></svg>') center no-repeat; background-size: 20px;"></div>
+                <div class="nav-icon"></div>
+                <div class="nav-icon"></div>
+                <div class="nav-icon"></div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
